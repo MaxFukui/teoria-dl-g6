@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Teoria do DL — Grupo 6 (Questão 6)</title>
+<title>Governança Eletrônica, Cidade Inteligente e Humana e Inovação Aberta em Rede — UCDB / PPGDL</title>
 <style>
   @page {
     size: 1280px 720px;
@@ -17,29 +17,56 @@
   }
 
   :root {
-    --navy: #07192A;
+    --navy: #061524;
     --blue: #0E4D78;
     --cyan: #38BDF8;
     --teal: #14B8A6;
     --emerald: #34D399;
-    --emerald-deep: #065F46;
     --amber: #FBBF24;
     --text-main: #F8FAFC;
     --text-soft: #CBD5E1;
     --text-muted: #94A3B8;
-    --glass: rgba(8, 24, 42, 0.66);
-    --glass-strong: rgba(7, 21, 36, 0.80);
+    --glass: rgba(7, 22, 38, 0.68);
+    --glass-strong: rgba(6, 18, 32, 0.82);
     --glass-border: rgba(255, 255, 255, 0.16);
-    --glass-border-accent: rgba(52, 211, 153, 0.45);
   }
 
   html, body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: #040B14;
+    background: #02060C;
     color: var(--text-main);
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
     overflow-x: hidden;
+  }
+
+  /* ===== TOP PROGRESS BAR ===== */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    z-index: 9999;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 6.66%;
+    background: linear-gradient(90deg, var(--cyan), var(--emerald));
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ===== AMBIENT NETWORK CANVAS ===== */
+  #networkCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.42;
   }
 
   /* ===== PRESENTATION STAGE (SCREEN) ===== */
@@ -58,6 +85,8 @@
       height: 720px;
       position: relative;
       transform-origin: center center;
+      z-index: 2;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
     }
     body.present-mode .slide {
       position: absolute;
@@ -65,17 +94,60 @@
       margin: 0;
       opacity: 0;
       pointer-events: none;
-      transform: scale(0.985);
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateX(48px) scale(0.985);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.present-mode .slide.prev-out {
+      transform: translateX(-48px) scale(0.985);
     }
     body.present-mode .slide.active {
       opacity: 1;
       pointer-events: auto;
-      transform: scale(1);
-      z-index: 2;
+      transform: translateX(0) scale(1);
+      z-index: 3;
     }
+
+    /* Staggered element choreography */
+    body.present-mode .slide .anim {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.present-mode .slide .anim-left {
+      opacity: 0;
+      transform: translateX(-28px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.present-mode .slide .anim-right {
+      opacity: 0;
+      transform: translateX(28px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.present-mode .slide .anim-scale {
+      opacity: 0;
+      transform: scale(0.94);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.present-mode .slide.active .anim,
+    body.present-mode .slide.active .anim-left,
+    body.present-mode .slide.active .anim-right,
+    body.present-mode .slide.active .anim-scale {
+      opacity: 1;
+      transform: none;
+    }
+
+    .d1 { transition-delay: 0.06s !important; }
+    .d2 { transition-delay: 0.14s !important; }
+    .d3 { transition-delay: 0.22s !important; }
+    .d4 { transition-delay: 0.30s !important; }
+    .d5 { transition-delay: 0.38s !important; }
+    .d6 { transition-delay: 0.46s !important; }
+    .d7 { transition-delay: 0.54s !important; }
+    .d8 { transition-delay: 0.62s !important; }
+
     body.overview-mode {
-      padding: 32px;
+      padding: 36px;
       background: #06101C;
     }
     body.overview-mode .deck {
@@ -84,6 +156,8 @@
       gap: 24px;
       max-width: 1400px;
       margin: 0 auto;
+      position: relative;
+      z-index: 2;
     }
     body.overview-mode .slide {
       zoom: 0.32;
@@ -98,7 +172,7 @@
     }
   }
 
-  /* ===== FLOATING HUD CONTROLS (SCREEN ONLY) ===== */
+  /* ===== FLOATING HUD ===== */
   .hud {
     position: fixed;
     bottom: 18px;
@@ -115,25 +189,25 @@
     box-shadow: 0 8px 28px rgba(0,0,0,0.45);
     font-size: 13px;
     color: var(--text-soft);
-    transition: opacity 0.25s;
   }
   .hud button {
-    background: rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.10);
     color: #fff;
     border: 1px solid rgba(255,255,255,0.15);
     border-radius: 999px;
-    padding: 5px 11px;
+    padding: 5px 12px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.18s;
+    transition: all 0.18s;
   }
   .hud button:hover {
     background: rgba(52, 211, 153, 0.35);
     border-color: var(--emerald);
+    transform: translateY(-1px);
   }
   .hud-counter {
-    font-weight: 700;
+    font-weight: 800;
     color: var(--emerald);
     min-width: 52px;
     text-align: center;
@@ -141,8 +215,8 @@
 
   @media print {
     body { background: none !important; overflow: visible !important; }
-    .hud { display: none !important; }
-    .deck { transform: none !important; width: auto !important; height: auto !important; }
+    .hud, .progress-track, #networkCanvas { display: none !important; }
+    .deck { transform: none !important; width: auto !important; height: auto !important; box-shadow: none !important; }
     .slide {
       position: relative !important;
       opacity: 1 !important;
@@ -150,6 +224,10 @@
       pointer-events: auto !important;
       margin: 0 !important;
       box-shadow: none !important;
+    }
+    .slide .anim, .slide .anim-left, .slide .anim-right, .slide .anim-scale {
+      opacity: 1 !important;
+      transform: none !important;
     }
     .bg-photo { animation: none !important; transform: scale(1.02) !important; }
   }
@@ -164,11 +242,10 @@
     break-after: page;
     display: flex;
     flex-direction: column;
-    padding: 34px 52px 26px 52px;
+    padding: 36px 54px 28px 54px;
     background: var(--navy);
   }
 
-  /* Full-bleed animated background photo */
   .bg-layer {
     position: absolute;
     inset: 0;
@@ -181,14 +258,13 @@
     object-fit: cover;
     display: block;
     transform-origin: center center;
-    animation: kenburns 24s ease-in-out infinite alternate;
+    animation: kenburns 22s ease-in-out infinite alternate;
   }
   @keyframes kenburns {
-    0%   { transform: scale(1.0) translate(0%, 0%); }
-    100% { transform: scale(1.08) translate(-1.2%, -0.8%); }
+    0%   { transform: scale(1.00) translate(0%, 0%); }
+    100% { transform: scale(1.09) translate(-1.5%, -1.0%); }
   }
 
-  /* Rich cinematic overlays */
   .bg-overlay {
     position: absolute;
     inset: 0;
@@ -204,8 +280,8 @@
     background: linear-gradient(
       120deg,
       rgba(4, 15, 28, 0.88) 0%,
-      rgba(7, 30, 48, 0.68) 55%,
-      rgba(6, 52, 46, 0.58) 100%
+      rgba(7, 30, 48, 0.66) 55%,
+      rgba(6, 52, 46, 0.56) 100%
     );
   }
   .bg-overlay.overlay-dark {
@@ -220,7 +296,7 @@
     background: linear-gradient(
       135deg,
       rgba(5, 24, 30, 0.86) 0%,
-      rgba(7, 42, 40, 0.72) 55%,
+      rgba(7, 42, 40, 0.70) 55%,
       rgba(8, 30, 48, 0.78) 100%
     );
   }
@@ -228,12 +304,11 @@
     background: linear-gradient(
       135deg,
       rgba(8, 22, 26, 0.86) 0%,
-      rgba(10, 34, 32, 0.76) 55%,
+      rgba(10, 34, 32, 0.74) 55%,
       rgba(7, 24, 38, 0.82) 100%
     );
   }
 
-  /* Slide foreground container */
   .slide-inner {
     position: relative;
     z-index: 2;
@@ -249,42 +324,34 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: 14px;
-    min-height: 34px;
-  }
-  .badge-group {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    min-height: 32px;
   }
   .pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 14px;
+    gap: 7px;
+    padding: 5px 15px;
     border-radius: 999px;
     font-size: 13.5px;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
   }
   .pill-blue {
-    background: rgba(56, 189, 248, 0.18);
+    background: rgba(56, 189, 248, 0.16);
     color: #BAE6FD;
     border: 1px solid rgba(56, 189, 248, 0.45);
   }
   .pill-green {
-    background: rgba(52, 211, 153, 0.20);
+    background: rgba(52, 211, 153, 0.18);
     color: #A7F3D0;
     border: 1px solid rgba(52, 211, 153, 0.48);
   }
-  .pill-speaker {
+  .pill-neutral {
     background: rgba(255, 255, 255, 0.12);
-    color: #FFFFFF;
+    color: #F1F5F9;
     border: 1px solid rgba(255, 255, 255, 0.24);
-  }
-  .pill-warn {
-    background: rgba(251, 191, 36, 0.22);
-    color: #FDE68A;
-    border: 1px solid rgba(251, 191, 36, 0.55);
+    text-transform: none;
   }
   .slide-num {
     font-size: 13.5px;
@@ -304,14 +371,10 @@
     line-height: 1.12;
     letter-spacing: -0.02em;
     margin-bottom: 6px;
-    text-shadow: 0 2px 16px rgba(0,0,0,0.35);
+    text-shadow: 0 2px 18px rgba(0,0,0,0.4);
   }
-  .title-accent {
-    color: var(--emerald);
-  }
-  .title-cyan {
-    color: var(--cyan);
-  }
+  .title-accent { color: var(--emerald); }
+  .title-cyan   { color: var(--cyan); }
   .subtitle {
     font-size: 19px;
     font-weight: 400;
@@ -340,16 +403,8 @@
     font-size: 13.5px;
     color: #CBD5E1;
   }
-  .link-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(52, 211, 153, 0.16);
-    border: 1px solid rgba(52, 211, 153, 0.45);
+  .footer-key {
     color: #A7F3D0;
-    padding: 5px 14px;
-    border-radius: 8px;
-    font-size: 14px;
     font-weight: 700;
   }
   .cite {
@@ -367,6 +422,7 @@
     border-radius: 18px;
     padding: 20px 24px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    transition: transform 0.28s ease, border-color 0.28s ease;
   }
   .glass-strong {
     background: var(--glass-strong);
@@ -378,7 +434,7 @@
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
   }
   .glass-emerald {
-    background: rgba(6, 48, 44, 0.72);
+    background: rgba(6, 48, 44, 0.74);
     backdrop-filter: blur(14px);
     border: 1px solid rgba(52, 211, 153, 0.42);
     border-radius: 18px;
@@ -386,7 +442,7 @@
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   }
   .glass-blue {
-    background: rgba(8, 36, 62, 0.74);
+    background: rgba(8, 36, 62, 0.76);
     backdrop-filter: blur(14px);
     border: 1px solid rgba(56, 189, 248, 0.40);
     border-radius: 18px;
@@ -402,16 +458,8 @@
     padding-bottom: 16px;
     border-bottom: 1px solid rgba(255,255,255,0.22);
   }
-  .cover-inst {
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--emerald);
-  }
-  .cover-prog {
-    font-size: 16px;
-    color: #E2E8F0;
-    margin-top: 2px;
-  }
+  .cover-inst { font-size: 20px; font-weight: 800; color: var(--emerald); }
+  .cover-prog { font-size: 16px; color: #E2E8F0; margin-top: 2px; }
   .cover-center {
     flex: 1;
     display: flex;
@@ -486,17 +534,13 @@
     color: #E2E8F0;
   }
   .col-tag.new {
-    background: linear-gradient(90deg, rgba(14, 77, 120, 0.9), rgba(16, 130, 96, 0.9));
+    background: linear-gradient(90deg, rgba(14, 77, 120, 0.92), rgba(16, 130, 96, 0.92));
     border: 1px solid rgba(52, 211, 153, 0.55);
     color: #FFFFFF;
   }
-  .stack {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
   .item-old {
-    background: rgba(15, 23, 42, 0.65);
+    background: rgba(15, 23, 42, 0.68);
     border: 1px solid rgba(148, 163, 184, 0.25);
     border-left: 5px solid #94A3B8;
     border-radius: 12px;
@@ -509,8 +553,8 @@
     align-items: center;
   }
   .item-new {
-    background: rgba(6, 36, 48, 0.78);
-    border: 1px solid rgba(52, 211, 153, 0.4);
+    background: rgba(6, 36, 48, 0.80);
+    border: 1px solid rgba(52, 211, 153, 0.42);
     border-left: 5px solid var(--emerald);
     border-radius: 12px;
     padding: 16px 20px;
@@ -534,18 +578,10 @@
   }
 
   /* ===== SLIDE 3: TECH GRID ===== */
-  .tech-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-  .tech-cards {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 14px;
-  }
+  .tech-layout { display: flex; flex-direction: column; gap: 18px; }
+  .tech-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
   .tech-card {
-    background: rgba(8, 28, 48, 0.78);
+    background: rgba(8, 28, 48, 0.80);
     border: 1px solid rgba(56, 189, 248, 0.32);
     border-top: 4px solid var(--cyan);
     border-radius: 16px;
@@ -573,32 +609,14 @@
     font-weight: 900;
     color: #FFFFFF;
   }
-  .tech-name {
-    font-size: 18px;
-    font-weight: 800;
-    color: #FFFFFF;
-    line-height: 1.15;
-  }
-  .tech-desc {
-    font-size: 14.5px;
-    color: #CBD5E1;
-    line-height: 1.3;
-  }
-  .hub-strip {
-    display: grid;
-    grid-template-columns: 1fr 1.35fr;
-    gap: 18px;
-  }
+  .tech-name { font-size: 18px; font-weight: 800; color: #FFFFFF; line-height: 1.15; }
+  .tech-desc { font-size: 14.5px; color: #CBD5E1; line-height: 1.3; }
+  .hub-strip { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
 
   /* ===== STATS & BULLETS ===== */
-  .stat-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-bottom: 18px;
-  }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
   .stat-card {
-    background: rgba(7, 26, 44, 0.78);
+    background: rgba(7, 26, 44, 0.80);
     border: 1px solid rgba(255,255,255,0.16);
     border-top: 4px solid var(--cyan);
     border-radius: 16px;
@@ -607,27 +625,12 @@
   }
   .stat-card.green { border-top-color: var(--emerald); }
   .stat-card.teal  { border-top-color: var(--teal); }
-  .stat-num {
-    font-size: 38px;
-    font-weight: 900;
-    color: #FFFFFF;
-    line-height: 1.05;
-  }
+  .stat-num { font-size: 38px; font-weight: 900; color: #FFFFFF; line-height: 1.05; }
   .stat-card.green .stat-num { color: var(--emerald); }
   .stat-card.teal .stat-num  { color: #5EEAD4; }
-  .stat-label {
-    font-size: 15.5px;
-    color: #CBD5E1;
-    margin-top: 6px;
-    line-height: 1.25;
-  }
+  .stat-label { font-size: 15.5px; color: #CBD5E1; margin-top: 6px; line-height: 1.25; }
 
-  .bullets {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-  }
+  .bullets { list-style: none; display: flex; flex-direction: column; gap: 13px; }
   .bullets li {
     display: flex;
     align-items: flex-start;
@@ -659,12 +662,7 @@
     align-items: center;
     height: 100%;
   }
-  .two-col-even {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    align-items: stretch;
-  }
+  .two-col-even { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
   .photo-card {
     background: rgba(255,255,255,0.08);
     border: 1px solid rgba(255,255,255,0.22);
@@ -675,19 +673,8 @@
     flex-direction: column;
     gap: 8px;
   }
-  .photo-card img {
-    width: 100%;
-    border-radius: 12px;
-    object-fit: cover;
-    display: block;
-  }
-  .photo-cap {
-    font-size: 14px;
-    font-weight: 600;
-    color: #E2E8F0;
-    text-align: center;
-    padding: 2px 6px;
-  }
+  .photo-card img { width: 100%; border-radius: 12px; object-fit: cover; display: block; }
+  .photo-cap { font-size: 14px; font-weight: 600; color: #E2E8F0; text-align: center; padding: 2px 6px; }
 
   /* ===== SLIDE 5: PARTICIPE+ ===== */
   .sp-banner {
@@ -697,42 +684,21 @@
     margin-bottom: 14px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.3);
   }
-  .sp-banner img {
-    width: 100%;
-    height: 124px;
-    object-fit: contain;
-    display: block;
-    border-radius: 8px;
-  }
-  .tri-pills {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 14px;
-  }
+  .sp-banner img { width: 100%; height: 124px; object-fit: contain; display: block; border-radius: 8px; }
+  .tri-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
   .tri-pill {
-    background: rgba(8, 36, 62, 0.82);
+    background: rgba(8, 36, 62, 0.84);
     border: 1px solid rgba(56, 189, 248, 0.35);
     border-radius: 14px;
     padding: 14px 12px;
     text-align: center;
   }
-  .tri-pill.mid { background: rgba(6, 54, 54, 0.82); border-color: rgba(45, 212, 191, 0.42); }
-  .tri-pill.end { background: rgba(6, 58, 42, 0.82); border-color: rgba(52, 211, 153, 0.45); }
-  .tri-pill strong {
-    display: block;
-    font-size: 21px;
-    color: #FFFFFF;
-    margin-bottom: 3px;
-  }
-  .tri-pill span {
-    font-size: 14px;
-    color: #CBD5E1;
-    line-height: 1.25;
-    display: block;
-  }
+  .tri-pill.mid { background: rgba(6, 54, 54, 0.84); border-color: rgba(45, 212, 191, 0.42); }
+  .tri-pill.end { background: rgba(6, 58, 42, 0.84); border-color: rgba(52, 211, 153, 0.45); }
+  .tri-pill strong { display: block; font-size: 21px; color: #FFFFFF; margin-bottom: 3px; }
+  .tri-pill span   { font-size: 14px; color: #CBD5E1; line-height: 1.25; display: block; }
 
-  /* ===== SLIDE 6 & 8: INTERSECTION ARCHITECTURE (ZERO CLIPPING) ===== */
+  /* ===== SLIDE 6 & 8: EQUATION CARDS ===== */
   .equation-grid {
     display: grid;
     grid-template-columns: 1fr 40px 1fr 40px 1.15fr;
@@ -755,19 +721,10 @@
     justify-content: center;
     gap: 10px;
   }
-  .eq-card h3 {
-    font-size: 25px;
-    font-weight: 800;
-    line-height: 1.15;
-    color: #FFFFFF;
-  }
-  .eq-card p {
-    font-size: 18.5px;
-    line-height: 1.4;
-    color: #E2E8F0;
-  }
+  .eq-card h3 { font-size: 25px; font-weight: 800; line-height: 1.15; color: #FFFFFF; }
+  .eq-card p  { font-size: 18.5px; line-height: 1.4; color: #E2E8F0; }
   .eq-card.result {
-    background: linear-gradient(135deg, rgba(14, 77, 120, 0.90), rgba(6, 95, 70, 0.90));
+    background: linear-gradient(135deg, rgba(14, 77, 120, 0.92), rgba(6, 95, 70, 0.92));
     border: 2px solid var(--emerald);
     box-shadow: 0 14px 36px rgba(16, 185, 129, 0.22);
   }
@@ -781,50 +738,21 @@
   .eq-card.blue .eq-kicker { color: var(--cyan); }
 
   /* ===== SLIDE 7: 3-TIER FLOW ===== */
-  .flow-stack {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-  .flow-tier {
-    width: 94%;
-    border-radius: 16px;
-    padding: 18px 28px;
-    text-align: center;
-  }
-  .flow-tier h3 {
-    font-size: 23px;
-    font-weight: 800;
-    color: #FFFFFF;
-    margin-bottom: 5px;
-  }
-  .flow-tier p {
-    font-size: 19px;
-    color: #E2E8F0;
-    line-height: 1.35;
-  }
+  .flow-stack { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .flow-tier { width: 94%; border-radius: 16px; padding: 18px 28px; text-align: center; }
+  .flow-tier h3 { font-size: 23px; font-weight: 800; color: #FFFFFF; margin-bottom: 5px; }
+  .flow-tier p  { font-size: 19px; color: #E2E8F0; line-height: 1.35; }
   .flow-tier.bridge {
     width: 98%;
-    background: linear-gradient(90deg, rgba(14, 77, 120, 0.92), rgba(20, 120, 115, 0.92), rgba(6, 95, 70, 0.92));
+    background: linear-gradient(90deg, rgba(14, 77, 120, 0.94), rgba(20, 120, 115, 0.94), rgba(6, 95, 70, 0.94));
     border: 1.5px solid var(--emerald);
   }
-  .flow-arrow {
-    font-size: 24px;
-    font-weight: 900;
-    color: var(--emerald);
-    line-height: 1;
-  }
+  .flow-arrow { font-size: 24px; font-weight: 900; color: var(--emerald); line-height: 1; }
 
   /* ===== SLIDE 9: QUADRUPLE HELIX ===== */
-  .helix-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-    margin-bottom: 18px;
-  }
+  .helix-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 18px; }
   .helix-card {
-    background: rgba(7, 25, 42, 0.78);
+    background: rgba(7, 25, 42, 0.80);
     border: 1px solid rgba(255,255,255,0.16);
     border-top: 5px solid var(--cyan);
     border-radius: 18px;
@@ -848,49 +776,23 @@
     justify-content: center;
     margin: 0 auto 12px auto;
   }
-  .helix-card h3 {
-    font-size: 23px;
-    font-weight: 800;
-    color: #FFFFFF;
-    margin-bottom: 8px;
-  }
-  .helix-card p {
-    font-size: 16.5px;
-    color: #CBD5E1;
-    line-height: 1.35;
-  }
+  .helix-card h3 { font-size: 23px; font-weight: 800; color: #FFFFFF; margin-bottom: 8px; }
+  .helix-card p  { font-size: 16.5px; color: #CBD5E1; line-height: 1.35; }
 
-  /* ===== SLIDE 12: MALU CHIPS ===== */
-  .chip-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
+  /* ===== SLIDE 12: CHIPS ===== */
+  .chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .chip {
-    background: rgba(7, 30, 38, 0.80);
+    background: rgba(7, 30, 38, 0.82);
     border: 1px solid rgba(52, 211, 153, 0.32);
     border-left: 5px solid var(--emerald);
     border-radius: 14px;
     padding: 13px 16px;
   }
-  .chip strong {
-    display: block;
-    font-size: 18.5px;
-    color: #FFFFFF;
-  }
-  .chip span {
-    display: block;
-    font-size: 14.5px;
-    color: #CBD5E1;
-    margin-top: 2px;
-  }
+  .chip strong { display: block; font-size: 18.5px; color: #FFFFFF; }
+  .chip span   { display: block; font-size: 14.5px; color: #CBD5E1; margin-top: 2px; }
 
-  /* ===== SLIDE 13: MULTISCALE RINGS (PURE CSS) ===== */
-  .scales-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+  /* ===== SLIDE 13: MULTISCALE ===== */
+  .scales-stack { display: flex; flex-direction: column; gap: 12px; }
   .scale-bar {
     display: flex;
     align-items: center;
@@ -899,16 +801,16 @@
     padding: 15px 22px;
     border: 1px solid rgba(255,255,255,0.2);
   }
-  .scale-bar.s1 { width: 64%; background: rgba(16, 145, 100, 0.88); }
-  .scale-bar.s2 { width: 76%; background: rgba(16, 130, 128, 0.88); }
-  .scale-bar.s3 { width: 88%; background: rgba(14, 90, 138, 0.88); }
-  .scale-bar.s4 { width: 100%; background: rgba(10, 56, 98, 0.90); }
+  .scale-bar.s1 { width: 64%; background: rgba(16, 145, 100, 0.90); }
+  .scale-bar.s2 { width: 76%; background: rgba(16, 130, 128, 0.90); }
+  .scale-bar.s3 { width: 88%; background: rgba(14, 90, 138, 0.90); }
+  .scale-bar.s4 { width: 100%; background: rgba(10, 56, 98, 0.92); }
   .scale-bar strong { font-size: 21px; color: #FFFFFF; }
   .scale-bar span   { font-size: 15px; color: #E2E8F0; font-weight: 600; }
 
   /* ===== SLIDE 14: 3 PILARES ===== */
   .dts-header {
-    background: linear-gradient(90deg, rgba(14, 77, 120, 0.92), rgba(20, 130, 120, 0.92), rgba(6, 95, 70, 0.92));
+    background: linear-gradient(90deg, rgba(14, 77, 120, 0.94), rgba(20, 130, 120, 0.94), rgba(6, 95, 70, 0.94));
     border: 1.5px solid var(--emerald);
     border-radius: 16px;
     padding: 16px 24px;
@@ -919,14 +821,9 @@
     margin-bottom: 18px;
     box-shadow: 0 10px 28px rgba(0,0,0,0.3);
   }
-  .pillars {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    flex: 1;
-  }
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; flex: 1; }
   .pillar-card {
-    background: rgba(7, 23, 38, 0.80);
+    background: rgba(7, 23, 38, 0.82);
     border: 1px solid rgba(255,255,255,0.18);
     border-radius: 18px;
     overflow: hidden;
@@ -957,16 +854,12 @@
   .pillar-text strong { color: #FFFFFF; }
 
   /* ===== SLIDE 15: MAPA CONCEITUAL ===== */
-  .chain {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
+  .chain { display: flex; flex-direction: column; gap: 7px; }
   .chain-step {
     display: flex;
     align-items: center;
     gap: 16px;
-    background: rgba(7, 24, 40, 0.78);
+    background: rgba(7, 24, 40, 0.80);
     border: 1px solid rgba(255,255,255,0.14);
     border-left: 6px solid var(--cyan);
     border-radius: 12px;
@@ -997,22 +890,16 @@
     align-items: center;
     justify-content: center;
   }
-  .step-name {
-    font-size: 18.5px;
-    font-weight: 800;
-    min-width: 370px;
-    color: #FFFFFF;
-  }
+  .step-name { font-size: 18.5px; font-weight: 800; min-width: 370px; color: #FFFFFF; }
   .chain-step.s7 .step-name { color: #A7F3D0; }
-  .step-desc {
-    font-size: 16.5px;
-    color: #CBD5E1;
-    line-height: 1.25;
-  }
+  .step-desc { font-size: 16.5px; color: #CBD5E1; line-height: 1.25; }
   .chain-step.s7 .step-desc { color: #FFFFFF; font-weight: 600; }
 </style>
 </head>
 <body class="present-mode">
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<canvas id="networkCanvas"></canvas>
 
 <div class="deck" id="deck">
 
@@ -1021,25 +908,25 @@
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_cover_city.jpg" alt=""></div>
   <div class="bg-overlay overlay-cover"></div>
   <div class="slide-inner">
-    <div class="cover-top">
+    <div class="cover-top anim d1">
       <div>
         <div class="cover-inst">Universidade Católica Dom Bosco (UCDB)</div>
         <div class="cover-prog">Programa de Pós-Graduação em Desenvolvimento Local (PPGDL)</div>
       </div>
-      <span class="pill pill-speaker">Grupo 6 · Questão 6 · 27/11/2026</span>
+      <span class="pill pill-neutral">Grupo 6 · 27 de novembro de 2026</span>
     </div>
 
     <div class="cover-center">
-      <div><span class="pill pill-green">Texto Didático 5 · p. 16–20</span></div>
-      <div class="cover-title">Governança Eletrônica, <span class="title-accent">Cidade Inteligente e Humana</span> e Inovação Aberta em Rede</div>
-      <div class="cover-question">
-        No que consiste o sistema de Governança Eletrônica e a Cidade Inteligente e Humana, e como essa dinâmica avança para um Ecossistema de Inovação Aberta em Rede?
+      <div class="anim d2"><span class="pill pill-green">Territórios Inteligentes · Questão 6</span></div>
+      <div class="cover-title anim d3">Governança Eletrônica, <span class="title-accent">Cidade Inteligente e Humana</span> e Inovação Aberta em Rede</div>
+      <div class="cover-question anim d4">
+        No que consiste o sistema de Governança Eletrônica e a Cidade Inteligente e Humana, e como essa dinâmica organizativa avança para um Ecossistema de Inovação Aberta em Rede?
       </div>
     </div>
 
-    <div class="glass-strong cover-footer-grid">
+    <div class="glass-strong cover-footer-grid anim d5">
       <div>
-        <div class="eyebrow">Acadêmicos (Grupo 6)</div>
+        <div class="eyebrow">Acadêmicos</div>
         <div class="authors-grid">
           <div>1. Bruna Ferreira Figueiredo</div>
           <div>5. Itamar Kiyoshi da Silva Kubo</div>
@@ -1070,20 +957,17 @@
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_governance_network.jpg" alt=""></div>
   <div class="bg-overlay"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-blue">1. Governança Eletrônica</span>
-        <span class="pill pill-speaker">Bruna e Itamar</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-blue">Governança Eletrônica</span>
       <span class="slide-num">2 / 15</span>
     </div>
 
-    <h1 class="title">A Transição do Modelo de <span class="title-accent">Gestão Pública</span></h1>
-    <div class="subtitle">Do governo hierárquico à governança colaborativa em rede (ONU, 2002; Dias &amp; Gomes, 2021)</div>
+    <h1 class="title anim d2">A Transição do Modelo de <span class="title-accent">Gestão Pública</span></h1>
+    <div class="subtitle anim d2">Do governo hierárquico à governança colaborativa em rede (ONU, 2002; Dias &amp; Gomes, 2021)</div>
 
     <div class="main">
       <div class="compare-wrap">
-        <div>
+        <div class="anim-left d3">
           <div class="col-tag old">Governo (Comando Hierárquico)</div>
           <div class="stack">
             <div class="item-old">Ações coordenadas de forma estritamente vertical e hierárquica.</div>
@@ -1093,11 +977,11 @@
           </div>
         </div>
 
-        <div class="arrows-mid">
+        <div class="arrows-mid anim d4">
           <div>→</div><div>→</div><div>→</div><div>→</div>
         </div>
 
-        <div>
+        <div class="anim-right d5">
           <div class="col-tag new">Governança (Coordenação em Rede)</div>
           <div class="stack">
             <div class="item-new">Sistema aberto de interação compartilhada.</div>
@@ -1109,8 +993,8 @@
       </div>
     </div>
 
-    <div class="footer">
-      <div><strong>Eixo 1:</strong> Governança como sistema aberto de decisão coletiva</div>
+    <div class="footer anim d6">
+      <div><span class="footer-key">Governança em Rede:</span> sistema aberto de decisão coletiva e parcerias multissetoriais</div>
       <div class="cite">LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 16–17.</div>
     </div>
   </div>
@@ -1121,41 +1005,38 @@
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_governance_network.jpg" alt=""></div>
   <div class="bg-overlay overlay-dark"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-blue">1. Governança Eletrônica</span>
-        <span class="pill pill-speaker">Bruna e Itamar</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-blue">Governança Eletrônica</span>
       <span class="slide-num">3 / 15</span>
     </div>
 
-    <h1 class="title">Tecnologias Digitais como <span class="title-cyan">Mediadoras</span> da Governança</h1>
-    <div class="subtitle">Serviços inteligentes e negociações colaborativas contínuas em tempo real</div>
+    <h1 class="title anim d2">Tecnologias Digitais como <span class="title-cyan">Mediadoras</span> da Governança</h1>
+    <div class="subtitle anim d2">Serviços inteligentes e negociações colaborativas contínuas em tempo real</div>
 
     <div class="main">
       <div class="tech-layout">
         <div class="tech-cards">
-          <div class="tech-card">
+          <div class="tech-card anim d3">
             <div class="tech-icon">ML</div>
             <div class="tech-name">Machine Learning</div>
             <div class="tech-desc">Aprendizado contínuo a partir de dados urbanos.</div>
           </div>
-          <div class="tech-card em">
+          <div class="tech-card em anim d4">
             <div class="tech-icon">DATA</div>
             <div class="tech-name">Big Data</div>
             <div class="tech-desc">Armazenamento e leitura de grandes volumes.</div>
           </div>
-          <div class="tech-card">
+          <div class="tech-card anim d5">
             <div class="tech-icon">IA</div>
             <div class="tech-name">Inteligência Artificial</div>
             <div class="tech-desc">Apoio ágil à análise e decisão pública.</div>
           </div>
-          <div class="tech-card em">
+          <div class="tech-card em anim d6">
             <div class="tech-icon">BC</div>
             <div class="tech-name">Blockchain</div>
             <div class="tech-desc">Rastreabilidade, confiança e transparência.</div>
           </div>
-          <div class="tech-card">
+          <div class="tech-card anim d7">
             <div class="tech-icon">IoT</div>
             <div class="tech-name">Internet das Coisas</div>
             <div class="tech-desc">Sensores conectados em tempo real no território.</div>
@@ -1163,14 +1044,14 @@
         </div>
 
         <div class="hub-strip">
-          <div class="glass-blue">
+          <div class="glass-blue anim-left d6">
             <div class="eyebrow" style="color: var(--cyan);">Dinâmica em Tempo Real</div>
             <div style="font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 6px;">Decisão Descentralizada</div>
             <div style="font-size: 17.5px; color: #E2E8F0; line-height: 1.38;">
               Permite negociações colaborativas contínuas entre poder público, empresas, academia e sociedade.
             </div>
           </div>
-          <div class="glass-emerald">
+          <div class="glass-emerald anim-right d7">
             <div class="eyebrow">O Novo Papel do Cidadão</div>
             <div style="font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 6px;">Do Usuário Passivo ao Cidadão Proativo</div>
             <div style="font-size: 17.5px; color: #E2E8F0; line-height: 1.38;">
@@ -1181,47 +1062,43 @@
       </div>
     </div>
 
-    <div class="footer">
-      <div><strong>Eixo 1:</strong> Tecnologias exponenciais a serviço da democracia participativa</div>
+    <div class="footer anim d8">
+      <div><span class="footer-key">Mediação Digital:</span> tecnologias exponenciais a serviço da democracia participativa</div>
       <div class="cite">LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 17–18.</div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 4: EXEMPLO 1.1 (ÉRICA - PROVISÓRIO) ==================== -->
+<!-- ==================== SLIDE 4: BRASIL PARTICIPATIVO ==================== -->
 <section class="slide">
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_brasilia_civic.jpg" alt=""></div>
   <div class="bg-overlay"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-blue">1.1 Exemplo · Governança Eletrônica</span>
-        <span class="pill pill-speaker">Fala: Érica</span>
-        <span class="pill pill-warn">PROVISÓRIO</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-blue">Estudo de Caso · Escala Nacional</span>
       <span class="slide-num">4 / 15</span>
     </div>
 
-    <h1 class="title">Brasil Participativo: <span class="title-accent">PPA Participativo (2023)</span></h1>
-    <div class="subtitle">Plataforma federal (gov.br) para definir prioridades do Plano Plurianual 2024–2027</div>
+    <h1 class="title anim d2">Brasil Participativo: <span class="title-accent">PPA Participativo (2023)</span></h1>
+    <div class="subtitle anim d2">Plataforma federal (gov.br) para definir prioridades do Plano Plurianual 2024–2027</div>
 
     <div class="main">
       <div class="stat-row">
-        <div class="stat-card">
-          <div class="stat-num">+1,4 mi</div>
+        <div class="stat-card anim d3">
+          <div class="stat-num" data-count-to="1.4" data-prefix="+" data-suffix=" mi">+1,4 mi</div>
           <div class="stat-label">cidadãos engajados na plataforma digital</div>
         </div>
-        <div class="stat-card teal">
-          <div class="stat-num">+1,5 mi</div>
+        <div class="stat-card teal anim d4">
+          <div class="stat-num" data-count-to="1.5" data-prefix="+" data-suffix=" mi">+1,5 mi</div>
           <div class="stat-label">votos registrados nas 27 unidades federativas</div>
         </div>
-        <div class="stat-card green">
+        <div class="stat-card green anim d5">
           <div class="stat-num">Digital + Presencial</div>
           <div class="stat-label">gov.br integrado a plenárias em todos os estados</div>
         </div>
       </div>
 
-      <div class="glass-strong" style="padding: 22px 28px;">
+      <div class="glass-strong anim d6" style="padding: 22px 28px;">
         <ul class="bullets">
           <li>
             <span class="dot">1</span>
@@ -1239,52 +1116,49 @@
       </div>
     </div>
 
-    <div class="footer">
-      <div class="link-tag">🔗 Ilustra Slides 2–3: do governo "provedor único" à decisão compartilhada em rede</div>
+    <div class="footer anim d7">
+      <div><span class="footer-key">Governança Eletrônica na prática:</span> do governo provedor único à decisão compartilhada em rede</div>
       <div class="cite">Fonte: Governo Federal (gov.br/brasilparticipativo, 2023); ENAP; Dataprev.</div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 5: EXEMPLO 1.2 (FLÁVIO - SÃO PAULO) ==================== -->
+<!-- ==================== SLIDE 5: SÃO PAULO PARTICIPE+ ==================== -->
 <section class="slide">
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_governance_network.jpg" alt=""></div>
   <div class="bg-overlay overlay-dark"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-blue">1.2 Exemplo · Governança Eletrônica</span>
-        <span class="pill pill-speaker">Fala: Flávio</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-blue">Estudo de Caso · Escala Municipal</span>
       <span class="slide-num">5 / 15</span>
     </div>
 
-    <h1 class="title">São Paulo: Plataforma <span class="title-accent">Participe+</span> (Participe Mais)</h1>
-    <div class="subtitle">Participação cidadã nas decisões urbanas e no orçamento municipal (lançada em jul/2020)</div>
+    <h1 class="title anim d2">São Paulo: Plataforma <span class="title-accent">Participe+</span> (Participe Mais)</h1>
+    <div class="subtitle anim d2">Participação cidadã nas decisões urbanas e no orçamento municipal (lançada em julho de 2020)</div>
 
     <div class="main">
       <div class="two-col" style="grid-template-columns: 1.22fr 0.78fr;">
         <div>
-          <div class="sp-banner">
+          <div class="sp-banner anim-left d3">
             <img src="material/flavio_1.2/participe_mais_logo.jpeg" alt="Logo Participe Mais São Paulo">
           </div>
 
           <div class="tri-pills">
-            <div class="tri-pill">
+            <div class="tri-pill anim d4">
               <strong>Propõe</strong>
               <span>melhorias para bairros e consultas públicas</span>
             </div>
-            <div class="tri-pill mid">
+            <div class="tri-pill mid anim d5">
               <strong>Vota</strong>
               <span>prioridades no Orçamento Cidadão</span>
             </div>
-            <div class="tri-pill end">
+            <div class="tri-pill end anim d6">
               <strong>Acompanha</strong>
               <span>análise técnica e execução das propostas</span>
             </div>
           </div>
 
-          <div class="glass" style="padding: 16px 20px;">
+          <div class="glass anim d7" style="padding: 16px 20px;">
             <ul class="bullets" style="gap: 10px;">
               <li style="font-size: 18px;">
                 <span class="dot" style="width:24px;height:24px;min-width:24px;font-size:13px;">✓</span>
@@ -1298,15 +1172,15 @@
           </div>
         </div>
 
-        <div class="photo-card" style="background: rgba(255,255,255,0.95);">
+        <div class="photo-card anim-right d4" style="background: rgba(255,255,255,0.95);">
           <img src="material/flavio_1.2/mapa_sp_subprefeituras_distritos.jpeg" alt="Mapa de São Paulo" style="height: 412px; object-fit: contain; background: #FFFFFF;">
-          <div class="photo-cap" style="color: #0F3D5E;">32 Subprefeituras e 96 Distritos · Prefeitura de SP</div>
+          <div class="photo-cap" style="color: #0F3D5E;">32 Subprefeituras e 96 Distritos · Prefeitura de São Paulo</div>
         </div>
       </div>
     </div>
 
-    <div class="footer">
-      <div class="link-tag">🔗 Ilustra Slides 2–3: governo eletrônico → governança eletrônica e cidadão proativo</div>
+    <div class="footer anim d8">
+      <div><span class="footer-key">Cidadão Proativo:</span> participação direta na definição de prioridades territoriais</div>
       <div class="cite">Fonte: Prefeitura de São Paulo — Participe+ (participemais.prefeitura.sp.gov.br).</div>
     </div>
   </div>
@@ -1317,36 +1191,33 @@
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_human_city.jpg" alt=""></div>
   <div class="bg-overlay overlay-green"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-green">2. Cidade Inteligente e Humana</span>
-        <span class="pill pill-speaker">Lucélia</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-green">Cidade Inteligente e Humana</span>
       <span class="slide-num">6 / 15</span>
     </div>
 
-    <h1 class="title">A inteligência é <span class="title-accent">humana</span>, não das máquinas.</h1>
-    <div class="subtitle">A inteligência urbana focada nas pessoas e no aprendizado coletivo (Komninos, 2008; Hanna, 2016)</div>
+    <h1 class="title anim d2">A inteligência é <span class="title-accent">humana</span>, não das máquinas.</h1>
+    <div class="subtitle anim d2">A inteligência urbana focada nas pessoas e no aprendizado coletivo (Komninos, 2008; Hanna, 2016)</div>
 
     <div class="main">
       <div class="equation-grid">
-        <div class="glass-emerald eq-card">
+        <div class="glass-emerald eq-card anim-left d3">
           <div class="eq-kicker">Base Social</div>
           <h3>Capacidade Humana</h3>
           <p>Inovar e aprender por meio de <strong>processos interativos coletivos</strong> entre pessoas e com seu território.</p>
         </div>
 
-        <div class="eq-op">+</div>
+        <div class="eq-op anim d4">+</div>
 
-        <div class="glass-blue eq-card blue">
+        <div class="glass-blue eq-card blue anim d5">
           <div class="eq-kicker">Meio Instrumental</div>
           <h3>Mediação Tecnológica</h3>
           <p>As TICs atuam exclusivamente como <strong>pontes mediadoras</strong>, dando agilidade em tempo real ao diálogo.</p>
         </div>
 
-        <div class="eq-op">=</div>
+        <div class="eq-op anim d6">=</div>
 
-        <div class="eq-card result">
+        <div class="eq-card result anim-scale d7">
           <div class="eq-kicker" style="color: #A7F3D0;">Interseção · Cidade Humana</div>
           <h3>Resolução de Problemas Reais</h3>
           <p>Aplicação do aprendizado coletivo para enfrentar a <strong>complexidade vivida no território</strong> — com participação ativa dos cidadãos na cocriação.</p>
@@ -1354,8 +1225,8 @@
       </div>
     </div>
 
-    <div class="footer">
-      <div><strong>Eixo 2:</strong> Cidade só é humana com participação ativa dos cidadãos na cocriação</div>
+    <div class="footer anim d8">
+      <div><span class="footer-key">Princípio central:</span> a cidade só é humana quando seus cidadãos cocriam as soluções</div>
       <div class="cite">LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 18.</div>
     </div>
   </div>
@@ -1366,42 +1237,39 @@
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_human_city.jpg" alt=""></div>
   <div class="bg-overlay"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-green">2. Cidade Inteligente e Humana</span>
-        <span class="pill pill-speaker">Lucélia</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-green">Cidade Inteligente e Humana</span>
       <span class="slide-num">7 / 15</span>
     </div>
 
-    <h1 class="title">Infraestrutura de <span class="title-accent">Diálogo e Cocriação</span></h1>
-    <div class="subtitle">Como a plataforma tecnológica aberta conecta participação cidadã e soluções locais (Gomyde, 2017)</div>
+    <h1 class="title anim d2">Infraestrutura de <span class="title-accent">Diálogo e Cocriação</span></h1>
+    <div class="subtitle anim d2">Como a plataforma tecnológica aberta conecta participação cidadã e soluções locais (Gomyde, 2017)</div>
 
     <div class="main">
       <div class="flow-stack">
-        <div class="glass flow-tier">
+        <div class="glass flow-tier anim d3">
           <h3>A Dimensão Humana</h3>
           <p>O território adquire dimensão humana pela participação ativa dos cidadãos no enfrentamento de desafios reais (habitação, pobreza, desemprego, infraestrutura).</p>
         </div>
 
-        <div class="flow-arrow">↓</div>
+        <div class="flow-arrow anim d4">↓</div>
 
-        <div class="flow-tier bridge">
+        <div class="flow-tier bridge anim-scale d5">
           <h3>Plataformas Tecnológicas Abertas</h3>
           <p>Atuam como o "palco" e a infraestrutura essencial para o diálogo, a gestão inteligente de recursos e a transparência de dados públicos.</p>
         </div>
 
-        <div class="flow-arrow">↓</div>
+        <div class="flow-arrow anim d6">↓</div>
 
-        <div class="glass-emerald flow-tier">
+        <div class="glass-emerald flow-tier anim d7">
           <h3>O Impacto do Engajamento</h3>
           <p>A cocriação coordenada por Governança Eletrônica gera soluções ajustadas às necessidades e particularidades de cada coletividade local.</p>
         </div>
       </div>
     </div>
 
-    <div class="footer">
-      <div><strong>Eixo 2:</strong> Comunidades de visão compartilhada cocriando soluções específicas</div>
+    <div class="footer anim d8">
+      <div><span class="footer-key">Engajamento Territorial:</span> comunidades de visão compartilhada cocriando soluções específicas</div>
       <div class="cite">LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 18.</div>
     </div>
   </div>
@@ -1412,36 +1280,33 @@
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_living_lab.jpg" alt=""></div>
   <div class="bg-overlay overlay-green"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-green">2. Cidade Inteligente e Humana</span>
-        <span class="pill pill-speaker">Lucélia</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-green">Cidade Inteligente e Humana</span>
       <span class="slide-num">8 / 15</span>
     </div>
 
-    <h1 class="title">A Formação das <span class="title-accent">Arenas Públicas</span></h1>
-    <div class="subtitle">A convergência entre presença no território e interação digital em rede (Cefai, 2017)</div>
+    <h1 class="title anim d2">A Formação das <span class="title-accent">Arenas Públicas</span></h1>
+    <div class="subtitle anim d2">A convergência entre presença no território e interação digital em rede (Cefai, 2017)</div>
 
     <div class="main">
       <div class="equation-grid">
-        <div class="glass-emerald eq-card">
+        <div class="glass-emerald eq-card anim-left d3">
           <div class="eq-kicker">Espaço Físico Real</div>
           <h3>Laboratórios Vivos <span style="font-weight:500;font-style:italic;font-size:19px;color:#A7F3D0;">(Living Labs)</span></h3>
           <p>Interação direta no território vivido: poder público e parceiros acompanham e cocriam soluções junto à comunidade.</p>
         </div>
 
-        <div class="eq-op">+</div>
+        <div class="eq-op anim d4">+</div>
 
-        <div class="glass-blue eq-card blue">
+        <div class="glass-blue eq-card blue anim d5">
           <div class="eq-kicker">Interação em Rede</div>
           <h3>Plataformas Digitais de Engajamento</h3>
           <p>Diálogo aberto sem barreiras de presença física, conectando parceiros e cidadãos em tempo real.</p>
         </div>
 
-        <div class="eq-op">=</div>
+        <div class="eq-op anim d6">=</div>
 
-        <div class="eq-card result">
+        <div class="eq-card result anim-scale d7">
           <div class="eq-kicker" style="color: #A7F3D0;">Convergência Socioterritorial</div>
           <h3>Arena Pública</h3>
           <p>Acompanhamento físico somado à aprendizagem digital: infraestrutura sistêmica de <strong>inovação cidadã</strong> e engajamento coletivo.</p>
@@ -1449,8 +1314,8 @@
       </div>
     </div>
 
-    <div class="footer">
-      <div><strong>Eixo 2:</strong> Território vivido + plataforma aberta = Arena Pública</div>
+    <div class="footer anim d8">
+      <div><span class="footer-key">Arena Pública:</span> território vivido + plataforma digital aberta em tempo real</div>
       <div class="cite">LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 19.</div>
     </div>
   </div>
@@ -1461,42 +1326,39 @@
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_living_lab.jpg" alt=""></div>
   <div class="bg-overlay"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-green">2. Cidade Inteligente e Humana</span>
-        <span class="pill pill-speaker">Lucélia</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-green">Cidade Inteligente e Humana</span>
       <span class="slide-num">9 / 15</span>
     </div>
 
-    <h1 class="title">Integração Multissetorial e a <span class="title-accent">Quádrupla Hélice</span></h1>
-    <div class="subtitle">Compartilhamento de conhecimentos e competências para políticas públicas mais humanizadas</div>
+    <h1 class="title anim d2">Integração Multissetorial e a <span class="title-accent">Quádrupla Hélice</span></h1>
+    <div class="subtitle anim d2">Compartilhamento de conhecimentos e competências para políticas públicas mais humanizadas</div>
 
     <div class="main">
       <div class="helix-grid">
-        <div class="helix-card">
+        <div class="helix-card anim d3">
           <div class="helix-num">1</div>
           <h3>Governos</h3>
           <p>Articulação institucional, regulação e políticas públicas.</p>
         </div>
-        <div class="helix-card c2">
+        <div class="helix-card c2 anim d4">
           <div class="helix-num">2</div>
           <h3>Empresas</h3>
           <p>Inovação tecnológica, investimento e escala produtiva.</p>
         </div>
-        <div class="helix-card c3">
+        <div class="helix-card c3 anim d5">
           <div class="helix-num">3</div>
           <h3>Academia</h3>
           <p>Pesquisa científica, método e formação crítica.</p>
         </div>
-        <div class="helix-card c4">
+        <div class="helix-card c4 anim d6">
           <div class="helix-num">4</div>
           <h3>Sociedade Civil</h3>
           <p>Protagonismo dos usuários, demandas e saberes locais.</p>
         </div>
       </div>
 
-      <div class="glass-emerald" style="text-align: center; padding: 18px 28px;">
+      <div class="glass-emerald anim d7" style="text-align: center; padding: 18px 28px;">
         <div style="font-size: 22px; font-weight: 800; color: var(--emerald); margin-bottom: 5px;">Processo Bidirecional Contínuo</div>
         <div style="font-size: 19.5px; color: #FFFFFF; line-height: 1.35;">
           A inovação se retroalimenta combinando ações <strong>Top-down</strong> (de cima para baixo) com demandas e iniciativas <strong>Bottom-up</strong> (de baixo para cima).
@@ -1504,32 +1366,29 @@
       </div>
     </div>
 
-    <div class="footer">
-      <div><strong>Eixo 2:</strong> Forças combinadas e ascendentes de conhecimento na Arena Pública</div>
+    <div class="footer anim d8">
+      <div><span class="footer-key">Quádrupla Hélice:</span> forças combinadas e ascendentes de conhecimento na Arena Pública</div>
       <div class="cite">LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 19.</div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 10: EXEMPLO 2.1 (MAX - HANGZHOU) ==================== -->
+<!-- ==================== SLIDE 10: HANGZHOU CITY BRAIN ==================== -->
 <section class="slide">
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_hangzhou_ai.jpg" alt=""></div>
   <div class="bg-overlay overlay-dark"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-green">2.1 Exemplo · Contraponto Crítico</span>
-        <span class="pill pill-speaker">Fala: Max</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-blue">Contraponto Crítico · Experiência Internacional</span>
       <span class="slide-num">10 / 15</span>
     </div>
 
-    <h1 class="title">Hangzhou, China: <span class="title-cyan">City Brain</span> (Alibaba, 2016–)</h1>
-    <div class="subtitle">Quando alta tecnologia gera eficiência urbana — mas ainda não basta para ser Cidade Humana</div>
+    <h1 class="title anim d2">Hangzhou, China: <span class="title-cyan">City Brain</span> (Alibaba, 2016–)</h1>
+    <div class="subtitle anim d2">Quando alta tecnologia gera eficiência urbana — mas ainda não basta para ser Cidade Humana</div>
 
     <div class="main">
       <div class="two-col-even">
-        <div class="glass-blue" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+        <div class="glass-blue anim-left d3" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
           <div>
             <div class="eyebrow" style="color: var(--cyan);">Cidade Digital (Smart City)</div>
             <h3 style="font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 14px;">O que o City Brain faz muito bem</h3>
@@ -1553,14 +1412,14 @@
           </div>
         </div>
 
-        <div class="glass-emerald" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+        <div class="glass-emerald anim-right d5" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
           <div>
-            <div class="eyebrow">Olhar Crítico · Texto 5</div>
+            <div class="eyebrow">Olhar Crítico</div>
             <h3 style="font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 14px;">O limite sem protagonismo cidadão</h3>
             <ul class="bullets" style="gap: 12px;">
               <li style="font-size: 18.5px;">
                 <span class="dot" style="background: var(--amber);">!</span>
-                <div><strong>Eficiência ≠ Cidade Humana:</strong> o Texto 5 distingue a <em>Cidade Digital</em> da <em>Cidade Inteligente e Humana</em>.</div>
+                <div><strong>Eficiência ≠ Cidade Humana:</strong> distinção essencial entre <em>Cidade Digital</em> e <em>Cidade Inteligente e Humana</em>.</div>
               </li>
               <li style="font-size: 18.5px;">
                 <span class="dot" style="background: var(--amber);">!</span>
@@ -1568,51 +1427,48 @@
               </li>
               <li style="font-size: 18.5px;">
                 <span class="dot" style="background: var(--amber);">!</span>
-                <div><strong>Lição para o DL:</strong> a tecnologia deve ser ponte — nunca substituta da inteligência coletiva local.</div>
+                <div><strong>Lição territorial:</strong> a tecnologia deve ser ponte — nunca substituta da inteligência coletiva local.</div>
               </li>
             </ul>
           </div>
           <div style="background: rgba(52, 211, 153, 0.16); border-radius: 10px; padding: 10px 14px; font-size: 15.5px; font-weight: 700; color: #A7F3D0;">
-            Ponte para o próximo caso: como colocar as pessoas no centro? →
+            Como colocar as pessoas e o território no centro da inovação? →
           </div>
         </div>
       </div>
     </div>
 
-    <div class="footer">
-      <div class="link-tag">🔗 Ilustra Slide 6: "A inteligência é humana, não das máquinas" (Cidade Digital × Humana)</div>
+    <div class="footer anim d7">
+      <div><span class="footer-key">Cidade Digital × Cidade Humana:</span> eficiência tecnológica exige protagonismo social</div>
       <div class="cite">Fontes: Hangzhou Municipal Gov. / Alibaba Cloud (2016–); LE BOURLEGAT, 2026, p. 16–18.</div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 11: EXEMPLO 2.2 (MALU - PARTE 1) ==================== -->
+<!-- ==================== SLIDE 11: DOURADOS (PARTE 1) ==================== -->
 <section class="slide">
   <div class="bg-layer"><img class="bg-photo" src="material/fotos_malu/2026-11-26_1831_Aldeia%20Ind%C3%ADgena%20Jaguapiru.jpg" alt="" style="filter: blur(8px) saturate(1.1);"></div>
   <div class="bg-overlay overlay-warm"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-green">2.2 Exemplo · Cidade Inteligente e Humana (1/2)</span>
-        <span class="pill pill-speaker">Fala: Maria Luiza (Malu)</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-green">Aplicação Territorial · Mato Grosso do Sul</span>
       <span class="slide-num">11 / 15</span>
     </div>
 
-    <h1 class="title">Dourados (MS): <span class="title-accent">Segurança Alimentar</span> e Comunidades Indígenas</h1>
-    <div class="subtitle">Proposta hipotética de Cidade Inteligente e Humana com governança colaborativa</div>
+    <h1 class="title anim d2">Dourados (MS): <span class="title-accent">Segurança Alimentar</span> e Comunidades Indígenas</h1>
+    <div class="subtitle anim d2">Horizonte de Cidade Inteligente e Humana com governança colaborativa no território</div>
 
     <div class="main">
       <div class="two-col" style="grid-template-columns: 1.06fr 0.94fr;">
         <div style="display: flex; flex-direction: column; gap: 16px;">
-          <div class="glass-strong" style="border-left: 5px solid var(--cyan);">
+          <div class="glass-strong anim-left d3" style="border-left: 5px solid var(--cyan);">
             <div class="eyebrow" style="color: var(--cyan);">O Desafio Territorial</div>
             <div style="font-size: 20px; line-height: 1.4; color: #F1F5F9;">
               Dourados alia forte economia ligada ao <strong>agronegócio</strong> a desafios sociais profundos de <strong>desigualdade</strong>, <strong>segurança alimentar</strong> e inclusão das comunidades indígenas.
             </div>
           </div>
 
-          <div class="glass-emerald" style="border-left: 5px solid var(--emerald);">
+          <div class="glass-emerald anim-left d5" style="border-left: 5px solid var(--emerald);">
             <div class="eyebrow">Governança Colaborativa (Quádrupla Hélice)</div>
             <div style="font-size: 20px; line-height: 1.4; color: #FFFFFF;">
               Articular <strong>comunidades indígenas</strong>, <strong>poder público</strong>, <strong>universidades</strong> e <strong>parceiros locais</strong> para gerar segurança alimentar, renda e <strong>autonomia territorial</strong>.
@@ -1620,68 +1476,65 @@
           </div>
         </div>
 
-        <div class="photo-card">
+        <div class="photo-card anim-right d4">
           <img src="material/fotos_malu/2026-11-26_1831_Aldeia%20Ind%C3%ADgena%20Jaguapiru.jpg" alt="Aldeia Indígena Jaguapiru" style="height: 392px;">
           <div class="photo-cap">Comunidade da Aldeia Indígena Jaguapiru · Dourados (MS)</div>
         </div>
       </div>
     </div>
 
-    <div class="footer">
-      <div class="link-tag">🔗 Ilustra Slides 6–9: Cidade Humana, Arena Pública e Quádrupla Hélice no território</div>
-      <div class="cite">Exemplo hipotético (Malu) · LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 18–19.</div>
+    <div class="footer anim d6">
+      <div><span class="footer-key">Território e Identidade:</span> governança colaborativa voltada à autonomia comunitária</div>
+      <div class="cite">Proposta territorial aplicada · LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 18–19.</div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 12: EXEMPLO 2.2 (MALU - PARTE 2) ==================== -->
+<!-- ==================== SLIDE 12: DOURADOS (PARTE 2) ==================== -->
 <section class="slide">
   <div class="bg-layer"><img class="bg-photo" src="material/fotos_malu/2026-11-26_1831_doa%C3%A7%C3%A3o%20de%20mudas%20e%20sementes.jpeg" alt="" style="filter: blur(8px) saturate(1.1);"></div>
   <div class="bg-overlay overlay-warm"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-green">2.2 Exemplo · Cidade Inteligente e Humana (2/2)</span>
-        <span class="pill pill-speaker">Fala: Maria Luiza (Malu)</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-green">Aplicação Territorial · Soluções Cocriadas</span>
       <span class="slide-num">12 / 15</span>
     </div>
 
-    <h1 class="title">Soluções Cocriadas e <span class="title-accent">Diálogo de Saberes</span></h1>
-    <div class="subtitle">Tecnologia como ponte, respeitando a cultura e a identidade territorial</div>
+    <h1 class="title anim d2">Soluções Cocriadas e <span class="title-accent">Diálogo de Saberes</span></h1>
+    <div class="subtitle anim d2">Tecnologia como ponte, respeitando a cultura e a identidade territorial</div>
 
     <div class="main">
       <div class="two-col" style="grid-template-columns: 1.05fr 0.95fr;">
         <div style="display: flex; flex-direction: column; gap: 12px;">
           <div class="chip-grid">
-            <div class="chip"><strong>Hortas comunitárias</strong><span>produção local de alimentos</span></div>
-            <div class="chip"><strong>Sistemas agroflorestais</strong><span>sustentabilidade ambiental</span></div>
-            <div class="chip"><strong>Bancos de sementes</strong><span>preservação tradicional</span></div>
-            <div class="chip"><strong>Captação de água</strong><span>tecnologias sociais acessíveis</span></div>
+            <div class="chip anim d3"><strong>Hortas comunitárias</strong><span>produção local de alimentos</span></div>
+            <div class="chip anim d4"><strong>Sistemas agroflorestais</strong><span>sustentabilidade ambiental</span></div>
+            <div class="chip anim d5"><strong>Bancos de sementes</strong><span>preservação tradicional</span></div>
+            <div class="chip anim d6"><strong>Captação de água</strong><span>tecnologias sociais acessíveis</span></div>
           </div>
 
-          <div class="chip" style="border-left-color: var(--cyan);">
+          <div class="chip anim d7" style="border-left-color: var(--cyan);">
             <strong>Comercialização direta &amp; monitoramento digital</strong>
             <span>Tecnologia apoia clima, plantações e distribuição — sem substituir a decisão coletiva.</span>
           </div>
 
-          <div class="glass-emerald" style="padding: 15px 20px;">
+          <div class="glass-emerald anim d8" style="padding: 15px 20px;">
             <div style="font-size: 18.5px; font-weight: 700; color: #FFFFFF; line-height: 1.38;">
-              "O conhecimento científico não substituiria o conhecimento tradicional, mas dialogaria com ele, promovendo aprendizagem interativa."
+              "O conhecimento científico não substitui o conhecimento tradicional, mas dialoga com ele, promovendo aprendizagem interativa."
             </div>
           </div>
         </div>
 
-        <div class="photo-card">
+        <div class="photo-card anim-right d4">
           <img src="material/fotos_malu/2026-11-26_1831_doa%C3%A7%C3%A3o%20de%20mudas%20e%20sementes.jpeg" alt="Doação de mudas e sementes" style="height: 392px;">
           <div class="photo-cap">Ação de doação de mudas e sementes na comunidade</div>
         </div>
       </div>
     </div>
 
-    <div class="footer">
-      <div class="link-tag">🔗 Ilustra Slides 6–9: aprendizagem coletiva, TICs mediadoras e protagonismo comunitário</div>
-      <div class="cite">Exemplo hipotético (Malu) · LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 18–19.</div>
+    <div class="footer anim d8">
+      <div><span class="footer-key">Aprendizagem Interativa:</span> ciência, tecnologia mediadora e saberes tradicionais em rede</div>
+      <div class="cite">Proposta territorial aplicada · LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 18–19.</div>
     </div>
   </div>
 </section>
@@ -1691,31 +1544,28 @@
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_ecosystem_network.jpg" alt=""></div>
   <div class="bg-overlay overlay-dark"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-green">3. Ecossistema de Inovação Aberta em Rede</span>
-        <span class="pill pill-speaker">Elizandra</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-green">Ecossistema de Inovação Aberta em Rede</span>
       <span class="slide-num">13 / 15</span>
     </div>
 
-    <h1 class="title">O Ecossistema de <span class="title-accent">Inovação Aberta em Rede</span></h1>
-    <div class="subtitle">Integração entre arenas, plataformas e laboratórios vivos em múltiplas escalas (Curley, 2015)</div>
+    <h1 class="title anim d2">O Ecossistema de <span class="title-accent">Inovação Aberta em Rede</span></h1>
+    <div class="subtitle anim d2">Integração entre arenas, plataformas e laboratórios vivos em múltiplas escalas (Curley, 2015)</div>
 
     <div class="main">
       <div class="two-col" style="grid-template-columns: 1.05fr 0.95fr; gap: 28px;">
         <div class="scales-stack">
-          <div class="scale-bar s1"><strong>1. Micro / Bairro</strong><span>Living Labs locais</span></div>
-          <div class="scale-bar s2"><strong>2. Cidade</strong><span>Arenas &amp; Plataformas</span></div>
-          <div class="scale-bar s3"><strong>3. Região / País</strong><span>Redes intermunicipais</span></div>
-          <div class="scale-bar s4"><strong>4. Global</strong><span>Open Innovation 2.0</span></div>
-          <div class="glass-emerald" style="padding: 14px 18px; margin-top: 4px; font-size: 17px; color: #FFFFFF; font-weight: 600;">
+          <div class="scale-bar s1 anim-left d3"><strong>1. Micro / Bairro</strong><span>Living Labs locais</span></div>
+          <div class="scale-bar s2 anim-left d4"><strong>2. Cidade</strong><span>Arenas &amp; Plataformas</span></div>
+          <div class="scale-bar s3 anim-left d5"><strong>3. Região / País</strong><span>Redes intermunicipais</span></div>
+          <div class="scale-bar s4 anim-left d6"><strong>4. Global</strong><span>Open Innovation 2.0</span></div>
+          <div class="glass-emerald anim d7" style="padding: 14px 18px; margin-top: 4px; font-size: 17px; color: #FFFFFF; font-weight: 600;">
             Dinâmicas locais conectam-se a outras plataformas e laboratórios vivos, ampliando a escala de inovação.
           </div>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 18px;">
-          <div class="glass-blue" style="padding: 24px 26px;">
+          <div class="glass-blue anim-right d4" style="padding: 24px 26px;">
             <div class="eyebrow" style="color: var(--cyan);">Capilaridade</div>
             <div style="font-size: 23px; font-weight: 800; color: #FFFFFF; margin-bottom: 8px;">Redes Multiescalares</div>
             <div style="font-size: 19px; line-height: 1.4; color: #E2E8F0;">
@@ -1723,7 +1573,7 @@
             </div>
           </div>
 
-          <div class="glass-emerald" style="padding: 24px 26px;">
+          <div class="glass-emerald anim-right d6" style="padding: 24px 26px;">
             <div class="eyebrow">Propósito</div>
             <div style="font-size: 23px; font-weight: 800; color: #FFFFFF; margin-bottom: 8px;">Objetivo Final da Conexão</div>
             <div style="font-size: 19px; line-height: 1.4; color: #E2E8F0;">
@@ -1734,8 +1584,8 @@
       </div>
     </div>
 
-    <div class="footer">
-      <div><strong>Eixo 3:</strong> Escala em rede amplia o potencial de aprendizado territorial</div>
+    <div class="footer anim d8">
+      <div><span class="footer-key">Open Innovation 2.0:</span> escala em rede amplia o potencial de aprendizado territorial</div>
       <div class="cite">LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 18–19.</div>
     </div>
   </div>
@@ -1746,35 +1596,32 @@
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_cover_city.jpg" alt=""></div>
   <div class="bg-overlay"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-green">3. Síntese</span>
-        <span class="pill pill-speaker">Elizandra</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-green">Síntese Integradora</span>
       <span class="slide-num">14 / 15</span>
     </div>
 
-    <h1 class="title">Síntese: O Papel das Cidades em <span class="title-accent">Iniciativas de DTS</span></h1>
-    <div class="subtitle">Os três pilares integrados do Desenvolvimento Territorial Sustentável</div>
+    <h1 class="title anim d2">Síntese: O Papel das Cidades em <span class="title-accent">Iniciativas de DTS</span></h1>
+    <div class="subtitle anim d2">Os três pilares integrados do Desenvolvimento Territorial Sustentável</div>
 
     <div class="main">
-      <div class="dts-header">Desenvolvimento Territorial Sustentável (DTS)</div>
+      <div class="dts-header anim-scale d3">Desenvolvimento Territorial Sustentável (DTS)</div>
       <div class="pillars">
-        <div class="pillar-card">
+        <div class="pillar-card anim d4">
           <div class="pillar-top p1">Governança<br>Eletrônica</div>
           <div class="pillar-text">
             <p>Viabiliza o <strong>Cidadão Proativo</strong> por meio de negociações colaborativas em tempo real, mediadas por tecnologias digitais.</p>
           </div>
         </div>
 
-        <div class="pillar-card">
+        <div class="pillar-card anim d5">
           <div class="pillar-top p2">Cidades Inteligentes<br>e Humanas</div>
           <div class="pillar-text">
             <p>Focam no <strong>aprendizado humano coletivo</strong> e na cocriação ativa para resolver problemas reais do território.</p>
           </div>
         </div>
 
-        <div class="pillar-card">
+        <div class="pillar-card anim d6">
           <div class="pillar-top p3">Ecossistemas<br>Multiescalares</div>
           <div class="pillar-text">
             <p>Unem a <strong>Quádrupla Hélice</strong> em Laboratórios Vivos e Plataformas para formar redes de <strong>Open Innovation 2.0</strong>.</p>
@@ -1783,62 +1630,59 @@
       </div>
     </div>
 
-    <div class="footer">
-      <div><strong>Síntese:</strong> Sistema Territorial Complexo — multissetorial, multidimensional e multiescalar</div>
+    <div class="footer anim d7">
+      <div><span class="footer-key">Sistema Territorial Complexo:</span> multissetorial, multidimensional e multiescalar</div>
       <div class="cite">LE BOURLEGAT, C. A. Texto didático 5, 2026, p. 16–20.</div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 15: FECHAMENTO - MAPA CONCEITUAL BRUNA ==================== -->
+<!-- ==================== SLIDE 15: MAPA CONCEITUAL ==================== -->
 <section class="slide">
   <div class="bg-layer"><img class="bg-photo" src="assets/bg_ecosystem_network.jpg" alt=""></div>
   <div class="bg-overlay overlay-dark"></div>
   <div class="slide-inner">
-    <div class="topbar">
-      <div class="badge-group">
-        <span class="pill pill-green">Fechamento · Fixação</span>
-        <span class="pill pill-speaker">Bruna</span>
-      </div>
+    <div class="topbar anim d1">
+      <span class="pill pill-green">Síntese Conceitual</span>
       <span class="slide-num">15 / 15</span>
     </div>
 
-    <h1 class="title">Mapa Conceitual: <span class="title-accent">Da Governança Eletrônica à Inovação Aberta</span></h1>
-    <div class="subtitle">Percurso conceitual da Questão 6 — relações entre as etapas até o DTS</div>
+    <h1 class="title anim d2">Mapa Conceitual: <span class="title-accent">Da Governança Eletrônica à Inovação Aberta</span></h1>
+    <div class="subtitle anim d2">Percurso conceitual integrado — das ferramentas digitais ao Desenvolvimento Territorial Sustentável</div>
 
     <div class="main">
       <div class="chain">
-        <div class="chain-step s1">
+        <div class="chain-step s1 anim-left d2">
           <div class="step-badge">1</div>
           <div class="step-name">Governo Eletrônico</div>
           <div class="step-desc">Digitalização e eficiência interna dos serviços públicos</div>
         </div>
-        <div class="chain-step s2">
+        <div class="chain-step s2 anim-left d3">
           <div class="step-badge">2</div>
           <div class="step-name">Governança Eletrônica</div>
           <div class="step-desc">Participação, democracia e gestão horizontal em rede</div>
         </div>
-        <div class="chain-step s3">
+        <div class="chain-step s3 anim-left d4">
           <div class="step-badge">3</div>
           <div class="step-name">Cidade Inteligente e Humana</div>
           <div class="step-desc">Inteligência humana + tecnologia mediadora + protagonismo social</div>
         </div>
-        <div class="chain-step s4">
+        <div class="chain-step s4 anim-left d5">
           <div class="step-badge">4</div>
           <div class="step-name">Arena Pública</div>
           <div class="step-desc">Laboratório Vivo (território) + Plataforma Digital de Engajamento</div>
         </div>
-        <div class="chain-step s5">
+        <div class="chain-step s5 anim-left d6">
           <div class="step-badge">5</div>
           <div class="step-name">Quádrupla Hélice</div>
           <div class="step-desc">Governo + academia + empresas + sociedade civil (top-down &amp; bottom-up)</div>
         </div>
-        <div class="chain-step s6">
+        <div class="chain-step s6 anim-left d7">
           <div class="step-badge">6</div>
           <div class="step-name">Ecossistema de Inovação Aberta em Rede</div>
           <div class="step-desc">Integração de iniciativas nas escalas local, regional, nacional e internacional</div>
         </div>
-        <div class="chain-step s7">
+        <div class="chain-step s7 anim-scale d8">
           <div class="step-badge">7</div>
           <div class="step-name">Desenvolvimento Territorial Sustentável</div>
           <div class="step-desc">Sistema Territorial Complexo: multissetorial, multidimensional e multiescalar</div>
@@ -1846,9 +1690,9 @@
       </div>
     </div>
 
-    <div class="footer">
+    <div class="footer anim d8">
       <div><strong>Referência:</strong> LE BOURLEGAT, C. A. <em>Papel das cidades em iniciativas de desenvolvimento territorial sustentável</em>. Texto didático, 2026, p. 16–20.</div>
-      <div class="cite">Mapa conceitual: Bruna F. Figueiredo</div>
+      <div class="cite">UCDB · PPGDL · 2026</div>
     </div>
   </div>
 </section>
@@ -1868,6 +1712,7 @@
   const slides = Array.from(document.querySelectorAll('.slide'));
   const deck = document.getElementById('deck');
   const counter = document.getElementById('hudCounter');
+  const progressFill = document.getElementById('progressFill');
   let current = 0;
 
   function fitDeck() {
@@ -1879,10 +1724,35 @@
     deck.style.transform = `scale(${scale})`;
   }
 
+  function animateCounters(slideEl) {
+    slideEl.querySelectorAll('[data-count-to]').forEach((el) => {
+      const target = parseFloat(el.dataset.countTo);
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      const duration = 900;
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = (target * eased).toFixed(1).replace('.', ',');
+        el.textContent = `${prefix}${val}${suffix}`;
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
   function showSlide(idx) {
+    const prev = current;
     current = (idx + slides.length) % slides.length;
-    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev-out');
+      if (i === prev && prev !== current) s.classList.add('prev-out');
+      if (i === current) s.classList.add('active');
+    });
     counter.textContent = `${current + 1} / ${slides.length}`;
+    progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+    animateCounters(slides[current]);
   }
 
   function nextSlide() { showSlide(current + 1); }
@@ -1920,8 +1790,72 @@
     else if (e.key === 'o' || e.key === 'O') { toggleOverview(); }
   });
 
+  // Subtle touch swipe support for mobile/tablet viewing online
+  let touchX = null;
+  window.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; });
+  window.addEventListener('touchend', (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 45) { dx < 0 ? nextSlide() : prevSlide(); }
+    touchX = null;
+  });
+
   window.addEventListener('resize', fitDeck);
   fitDeck();
+  progressFill.style.width = `${(1 / slides.length) * 100}%`;
+
+  // ===== AMBIENT INTERACTIVE NETWORK PARTICLES =====
+  const canvas = document.getElementById('networkCanvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const count = 42;
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      r: Math.random() * 2 + 1.2
+    });
+  }
+
+  function drawNetwork() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.75)';
+      ctx.fill();
+
+      for (let j = i + 1; j < particles.length; j++) {
+        const q = particles[j];
+        const dist = Math.hypot(p.x - q.x, p.y - q.y);
+        if (dist < 145) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 145) * 0.28})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(drawNetwork);
+  }
+  drawNetwork();
 </script>
 </body>
 </html>
